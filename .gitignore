@@ -1,0 +1,8 @@
+node_modules/
+out/*.png
+out/renders.js
+# made while working in the folder; the starter ships without them
+/*.png
+/brief.md
+/guesses.md
+/back-to-the-system.md

@@ -1,0 +1,15 @@
+{
+  "name": "session-2-starter",
+  "private": true,
+  "type": "module",
+  "description": "Designing with Coding Agents, Session 2: render layouts to images with Satori and see them on a canvas.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2",
+    "satori-html": "^0.3.2"
+  }
+}

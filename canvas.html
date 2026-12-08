@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas</title>
+<!--
+  The canvas: every image render.mjs has made, side by side at the same scale.
+  Open this file in a browser and reload after each render.
+  Images stay in the order they were first made, in rows. To remove one, delete its file from out/.
+  Drag the background to move around, scroll or pinch to zoom, double-click an image to open it full size.
+  Groups: drag one image onto another to start a group, or press "New group" and drag images into it.
+  Click a group's name to change it. Drag an image back to the top area to take it out.
+  Groups are remembered by this browser, for this folder, between reloads.
+-->
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #e9e7e2; color: #222; font: 13px/1.3 system-ui, sans-serif; overflow: hidden; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #ddd; } }
+  #bar { position: fixed; top: 10px; left: 10px; z-index: 2; display: flex; gap: 8px; align-items: center; background: #fffc; color: #222; padding: 6px 10px; border-radius: 8px; box-shadow: 0 1px 4px #0002; }
+  #bar button { font: inherit; border: 1px solid #0002; background: #fff; border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+  #said { opacity: .7; }
+  #view { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+  #view.pan { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; gap: 100px; padding: 120px; width: 7200px; box-sizing: content-box; }
+  .set { display: flex; flex-direction: column; }
+  .set .row { display: flex; flex-wrap: wrap; gap: 120px 80px; align-items: flex-start; min-height: 200px; }
+  .group { background: #0000000f; padding: 50px 60px 70px; }
+  @media (prefers-color-scheme: dark) { .group { background: #ffffff12; } }
+  .group header { display: flex; align-items: baseline; gap: 40px; margin-bottom: 50px; }
+  .group .name { font-size: 80px; font-weight: 600; min-width: 200px; outline: none; cursor: text; padding: 4px 10px; margin-left: -10px; }
+  .group .name:focus { background: #fff; color: #111; }
+  .group .n { font-size: 34px; opacity: .6; }
+  .group .gone { font: inherit; font-size: 34px; opacity: .6; background: none; border: 0; color: inherit; cursor: pointer; text-decoration: underline; padding: 0; margin-left: auto; }
+  .group .hint { font-size: 34px; opacity: .5; align-self: center; }
+  .over { outline: 10px solid #2a6df4; outline-offset: 0; }
+  figure { margin: 0; flex: none; cursor: grab; }
+  figure.lifted { opacity: .35; }
+  figure img { display: block; background: #fff; box-shadow: 0 2px 16px #0003; pointer-events: none; }
+  figure.over img { outline: 10px solid #2a6df4; }
+  figcaption { margin-top: 18px; font-size: 34px; }
+  figcaption small { display: block; opacity: .6; font-size: 24px; margin-top: 4px; }
+  #ghost { position: fixed; z-index: 3; pointer-events: none; width: 120px; box-shadow: 0 4px 18px #0006; background: #fff; }
+  [hidden] { display: none !important; }
+  #empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; opacity: .7; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="bar"><b>Canvas</b><span id="count"></span><button id="fit">Fit all</button><button id="one">100%</button><button id="new">New group</button><button id="copy" hidden>Copy groups</button><span id="said"></span></div>
+<div id="view"><div id="world"></div></div>
+<div id="empty" hidden>Nothing rendered yet. Ask your agent to make an image, then reload this page.</div>
+<img id="ghost" hidden alt="">
+<script>
+// The list of images is out/renders.js, written by render.mjs. Before the first render it does not exist: that is fine.
+const list = document.createElement("script");
+list.src = "out/renders.js";
+list.onload = list.onerror = start;
+document.head.append(list);
+
+function start() {
+  const renders = (window.RENDERS || []).slice().sort((a, b) => (a.first || a.at).localeCompare(b.first || b.at));
+  const byName = new Map(renders.map((r) => [r.name, r]));
+  const world = document.getElementById("world"), view = document.getElementById("view"), ghost = document.getElementById("ghost"), said = document.getElementById("said");
+  document.getElementById("count").textContent = renders.length + (renders.length === 1 ? " image" : " images");
+  document.getElementById("empty").hidden = renders.length > 0;
+
+  // Groups: a name and the names of the images in it. Kept in this browser, for this folder.
+  const key = "canvas-groups:" + location.pathname;
+  let groups = [];
+  try { groups = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+  if (!Array.isArray(groups)) groups = [];
+  groups = groups.filter((g) => g && Array.isArray(g.items)).map((g) => ({ id: String(g.id), name: String(g.name || "Group"), items: g.items.filter((n) => typeof n === "string") }));
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(groups)); } catch {} };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const say = (text) => { said.textContent = text; clearTimeout(say.t); say.t = setTimeout(() => (said.textContent = ""), 4000); };
+
+  const figure = (r) => `<figure data-name="${esc(r.name)}"><img src="${esc(r.file)}?t=${encodeURIComponent(r.at)}" width="${r.width}" height="${r.height}" alt="${esc(r.name)}" draggable="false"><figcaption>${esc(r.name)}<small>${r.width} × ${r.height}${r.data ? " · " + esc(r.data) : ""}</small></figcaption></figure>`;
+  function draw() {
+    // An image whose file has gone leaves its group quietly; an image can only be in one group.
+    const taken = new Set();
+    for (const g of groups) g.items = g.items.filter((n) => byName.has(n) && !taken.has(n) && taken.add(n));
+    const loose = renders.filter((r) => !taken.has(r.name));
+    world.innerHTML =
+      `<section class="set" data-set="loose"><div class="row">${loose.map(figure).join("")}</div></section>` +
+      groups.map((g) => `<section class="set group" data-set="${esc(g.id)}"><header><div class="name" contenteditable="true" spellcheck="false">${esc(g.name)}</div><span class="n">${g.items.length}</span><button class="gone">remove group</button></header><div class="row">${g.items.map((n) => figure(byName.get(n))).join("") || '<span class="hint">Drag images here</span>'}</div></section>`).join("");
+    document.getElementById("copy").hidden = !groups.some((g) => g.items.length);
+  }
+  const put = (name, id) => {
+    for (const g of groups) g.items = g.items.filter((n) => n !== name);
+    const g = groups.find((g) => g.id === id);
+    if (g) g.items.push(name);
+  };
+  const newGroup = (items = []) => {
+    let n = groups.length + 1;
+    while (groups.some((g) => g.name === "Group " + n)) n++;
+    const g = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: "Group " + n, items: [] };
+    groups.push(g);
+    items.forEach((name) => put(name, g.id));
+    return g;
+  };
+
+  let scale = 1, x = 0, y = 0;
+  const apply = () => (world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`);
+  function fit() {
+    const w = world.scrollWidth, h = world.scrollHeight;
+    scale = Math.min(innerWidth / w, innerHeight / h, 1);
+    x = (innerWidth - w * scale) / 2; y = (innerHeight - h * scale) / 2; apply();
+  }
+  document.getElementById("fit").onclick = fit;
+  document.getElementById("one").onclick = () => { scale = 1; x = 40; y = 40; apply(); };
+  document.getElementById("new").onclick = () => { newGroup(); save(); draw(); fit(); say("Drag images into the new group. Click its name to change it."); };
+  document.getElementById("copy").onclick = async () => {
+    // The groups as a sentence to paste into the chat. A number in an image's name (poster--07--450w) is enough to name it.
+    const short = (n) => { const m = n.replace(/--\d+w$/, "").match(/(?:^|-)(\d{1,3})$/); return m ? String(+m[1]) : n; };
+    const text = groups.filter((g) => g.items.length).map((g) => `${g.name} is ${g.items.map(short).join(", ").replace(/, ([^,]*)$/, " and $1")}`).join("; ") + ".";
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+    say("Copied: " + (text.length > 70 ? text.slice(0, 70) + "…" : text));
+  };
+
+  view.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) {
+      const k = Math.exp(-e.deltaY * 0.01), ns = Math.min(4, Math.max(0.05, scale * k));
+      x = e.clientX - (e.clientX - x) * (ns / scale); y = e.clientY - (e.clientY - y) * (ns / scale); scale = ns;
+    } else { x -= e.deltaX; y -= e.deltaY; }
+    apply();
+  }, { passive: false });
+
+  // One pointer does two jobs: on the background it moves the view; on an image it picks the image up.
+  let pan = null, lift = null;
+  const under = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !world.contains(el)) return {};
+    const fig = el.closest("figure"), set = el.closest(".set");
+    return { fig: fig && fig.dataset.name !== lift.name ? fig : null, set };
+  };
+  const clearOver = () => world.querySelectorAll(".over").forEach((el) => el.classList.remove("over"));
+  view.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".name, .gone")) return;
+    if (document.activeElement && document.activeElement.classList.contains("name")) document.activeElement.blur();
+    const fig = e.target.closest("figure");
+    if (fig) lift = { name: fig.dataset.name, fig, px: e.clientX, py: e.clientY, moved: false };
+    else { pan = { px: e.clientX, py: e.clientY, x, y }; view.classList.add("pan"); }
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (pan) { x = pan.x + e.clientX - pan.px; y = pan.y + e.clientY - pan.py; apply(); return; }
+    if (!lift) return;
+    if (!lift.moved && Math.hypot(e.clientX - lift.px, e.clientY - lift.py) < 6) return;
+    if (!lift.moved) { lift.moved = true; lift.fig.classList.add("lifted"); ghost.src = lift.fig.querySelector("img").src; ghost.hidden = false; }
+    ghost.style.left = e.clientX + 12 + "px"; ghost.style.top = e.clientY + 12 + "px";
+    clearOver();
+    const { fig, set } = under(e);
+    // Onto a loose image: the two will start a group. Onto a group, or back onto the loose area: it will move there.
+    if (fig && set && set.dataset.set === "loose" && !lift.fig.closest(".group")) fig.classList.add("over");
+    else if (set && set.classList.contains("group")) set.classList.add("over");
+  });
+  const drop = (e) => {
+    view.classList.remove("pan");
+    if (pan) { pan = null; return; }
+    if (!lift) return;
+    const was = lift;
+    ghost.hidden = true; clearOver(); was.fig.classList.remove("lifted");
+    if (was.moved && e.type === "pointerup") {
+      const { fig, set } = under(e);
+      const from = (was.fig.closest(".set") || {}).dataset?.set;
+      if (set && set.classList.contains("group")) { if (set.dataset.set !== from) put(was.name, set.dataset.set); }
+      else if (fig && set && set.dataset.set === "loose" && from === "loose") { newGroup([fig.dataset.name, was.name]); say("A new group. Click its name to change it."); }
+      else if (from !== "loose") put(was.name, null);
+      groups = groups.filter((g) => g.items.length || g.id !== from || from === "loose");
+      save(); draw();
+    }
+    lift = null;
+  };
+  view.addEventListener("pointerup", drop);
+  view.addEventListener("pointercancel", drop);
+
+  // A group's name is typed in place. Enter finishes; an empty name goes back to what it was.
+  world.addEventListener("keydown", (e) => { if (e.target.classList.contains("name") && (e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); e.target.blur(); } });
+  world.addEventListener("focusout", (e) => {
+    if (!e.target.classList.contains("name")) return;
+    const g = groups.find((g) => g.id === e.target.closest(".set").dataset.set);
+    if (!g) return;
+    const name = e.target.textContent.replace(/\s+/g, " ").trim();
+    if (name) g.name = name;
+    e.target.textContent = g.name;
+    save();
+  });
+  world.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("gone")) return;
+    const id = e.target.closest(".set").dataset.set;
+    groups = groups.filter((g) => g.id !== id);   // its images go back to the top area
+    save(); draw();
+  });
+  view.addEventListener("dblclick", (e) => { const el = document.elementFromPoint(e.clientX, e.clientY), fig = el && el.closest("figure"); if (fig && byName.has(fig.dataset.name)) open(byName.get(fig.dataset.name).file, "_blank"); });
+  addEventListener("resize", fit);
+
+  draw();
+  fit();
+  // Images take a moment to arrive; fit again once they have their sizes.
+  addEventListener("load", fit);
+  setTimeout(fit, 300);
+}
+</script>
+</body>
+</html>

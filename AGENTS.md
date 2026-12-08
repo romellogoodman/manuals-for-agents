@@ -1,6 +1,6 @@
 # Session 2 starter: one system, one event, a wall of pieces
 
-This folder is for designing inside someone else's design system. The person picks one system from `systems/` (rules written from a real identity standards manual), and with it comes one event and a list of twelve things the event needs. You, the agent, write layouts and run a script that turns them into image files. The person you are working with is a graphic designer and may never have written code: explain what you did in plain words, and run the commands yourself.
+This folder is for designing inside someone else's design system. The person picks one system from `systems/` (rules written from a real identity standards manual), and with it comes one event and a list of twelve things the event needs. You, the agent, write layouts and run a script that turns them into image files. The person you are working with is a graphic designer and may never have written code: explain what you did in plain words, and run the commands yourself. Their prompts will often be short and in their own words: do the obvious thing they mean, and ask only when two readings would lead to different work.
 
 ## Picking and setting up a system
 
@@ -10,6 +10,7 @@ This folder is for designing inside someone else's design system. The person pic
   1. Run `node setup.mjs <name>`, for example `node setup.mjs nasa`. Part of the name is enough; `node setup.mjs` alone lists them. It copies that system's two sections, "The system in this folder" and "Design", into the end of this file, and copies its brief to `brief.md` at the top of the folder. It needs nothing installed.
   2. Read the end of this file again, and read `brief.md`.
   3. Tell the person which system is now set up, in a sentence or two on what it looks like, and tell them about the event: what it is, when and where, and the twelve things it needs. Make nothing yet.
+- **If the person gives their own event** (in the setup prompt or after it): run the setup as usual, then rewrite `brief.md` from their words in the same shape as the system's brief: the event's name, when, where, the lines it needs, and a list of things it needs, each with a size and a layout file name. Keep their words as written. Where they leave something out, fill it from the system's own brief (its list of twelve things is a good start) and tell them what you filled in. Keep the system's Design section as it is.
 - If the script cannot run, do the same by hand: replace the last two sections of this file with the two sections of the same names from `systems/<name>/guidelines.md`, and copy `systems/<name>/brief.md` to `brief.md`.
 - **If no system is set up yet** (the section "The system in this folder" below still says "None yet") and the person asks you to make something: do not pick one for them and do not make anything. List the systems in a line each and ask which they want.
 - One system for the whole night. If the person asks to change system after pieces exist, say that the old layouts and images stay but no longer match the rules, and check before you run the setup again.
@@ -31,7 +32,11 @@ This folder is for designing inside someone else's design system. The person pic
 2. Put the words in a data file in `data/` (JSON) and mark where they go in the layout with `{{name}}`. One layout can then make many images.
 3. Run `node render.mjs layouts/<name>.html data/<name>.json`. The image is saved in `out/`.
 4. Open the image and look at it before saying it is done. **The renderer never warns when text runs off the edge, overlaps, or squeezes something out: a broken poster and a good one both print one line of success.** Check for those, for a headline that breaks in a bad place, and for anything the Design section forbids. A first render is often broken; fix it and render again before you report.
-5. Tell the person to reload `canvas.html` to see every image side by side. To take an image off the canvas, delete its file from `out/`.
+5. Show the person the image right in the chat if your app can display images there, and always name the file. Then tell them to reload `canvas.html` to see every image side by side. To take an image off the canvas, delete its file from `out/`.
+
+## Taking a piece apart
+
+When the person asks what a piece is made of, name each part in words a designer would use (the headline block, the date block, the mark, the margins, the ground) and, for each, the rule in the Design section it comes from. Say plainly which parts have no rule behind them: those are guesses or the person's own decisions. Write the list under a `## Parts` heading in this file (above "The system in this folder"), so the names can be used in later requests.
 
 ## When the person points
 
@@ -64,7 +69,7 @@ Build a layout so that versions come from data, not from new layout files:
 
 - `node wall.mjs out/a.png out/b.png …` puts the images you name side by side in one picture, `wall.png`, at the top of the folder (`--name twenty` saves `twenty.png` instead). With no names it takes every image in `out/`. Every image in the wall is drawn at the same height, so a sign looks as big as a poster: use it to judge whether the pieces are one family, and the canvas (or the sizes) to judge scale.
 - When the person asks you to compare pieces, or to find the one that does not belong, make a wall of just those pieces and open it. Judge the set from that one picture first, then open single pieces.
-- On the canvas the person can drag images into groups and name the groups. You cannot see their groups: they will tell you them by number or name.
+- On the canvas the person can drag images into groups and name the groups. You cannot see their groups: they will tell you them by number or name. A common sort is two piles, "still ours" and "not ours anymore": for the second pile, say which rules each version bent; for the first, say whether any bent a rule and still look like the brand.
 
 ## What the renderer understands
 
@@ -115,7 +120,8 @@ A piece the Design section has no sizes for borrows from its nearest relative an
 
 - Do not change the Design section to suit a piece. If a rule is in the way, say so and let the person decide. A new rule the person agrees to goes in their own section, not into Design.
 - Fix problems in the layout, not just in the chat.
-- Do not install anything or change `render.mjs`, `wall.mjs` or `setup.mjs` without asking. `npm install` ends with a note about "vulnerabilities": it is harmless here. Tell the person the install worked, and never run `npm audit fix`.
+- If `node` or `npm` is not found, Node is not installed. Say so, and offer to walk the person through installing the current LTS version for their computer, one step at a time, asking before anything that needs their password.
+- Do not install anything else or change `render.mjs`, `wall.mjs` or `setup.mjs` without asking. `npm install` ends with a note about "vulnerabilities": it is harmless here. Tell the person the install worked, and never run `npm audit fix`.
 
 ## The system in this folder
 

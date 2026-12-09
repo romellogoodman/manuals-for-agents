@@ -10,10 +10,15 @@ Design systems written up from identity standards manuals, so a coding agent can
 
 ## What's here
 
-- `systems/`: the design systems you can pick from. Each is a set of rules written from a real identity manual, and each comes with an event and a list of twelve things the event needs. `systems/README.md` lists them.
+- `systems/`: the three design systems you can pick from, each a set of rules written from a real identity manual, with an event and a list of twelve things the event needs:
+  - **NASA Graphics Standards Manual, 1976**: the launch of an orbiter to Venus.
+  - **National Park Service Unigrid, 1977**: an open day at a national seashore.
+  - **New York City Transit Authority signs, 1970**: a new subway station opens.
+
+  `systems/README.md` says more about each.
 - `AGENTS.md`: what your agent reads first. It explains this folder to the agent. When you pick a system, its rules go into the Design section at the end of this file. It is a plain text file: open it in any text editor to read what your agent is following.
 - `brief.md`: appears when you pick a system. The event, its words, and the twelve things.
-- `layouts/`: one file per design. `data/`: the words that go into them. Your agent writes both.
+- `layouts/`: one file per design. `data/`: the words that go into them. Your agent writes both. A layout opened on its own looks broken (curly brackets and the wrong font): the words only go in when your agent renders it. Look at the images in `out/` instead.
 - `out/`: the images.
 - `canvas.html`: the wall where you see everything you've made, side by side. Drag an image onto another to start a group, and click a group's name to change it.
 - `render.mjs`, `wall.mjs`, `setup.mjs`: the small scripts your agent runs to make an image, to put several images in one picture, and to set up a system. You never need to open them.

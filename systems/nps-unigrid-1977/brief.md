@@ -17,7 +17,7 @@ The event that goes with the National Park Service's Unigrid (1977). Pick this s
 - Walk the dunes with a ranger, see the 1890 boat house, and find out what lives between the tides. Walks leave on the hour.
 
 - Sign: Ranger Walks, to the left; Boat House and Tide Pools, straight ahead
-- Badge: Maya Okafor, Volunteer, Dune Walks
+- Badge: Juno Castellanos, Volunteer, Dune Walks
 - Slide: "The Seashore in Four Seasons", the ranger talk's first slide
 - Parking pass: Open Day, Lot B, valid 21 August only
 - Countdown post: "One week to go"

@@ -17,7 +17,7 @@ The event that goes with the New York City Transit Authority Graphics Standards 
 - Nine minutes to Midtown, four to Downtown. Walk through the new station this Sunday and ride free from Harbor Street until 5 pm.
 
 - Sign: Uptown trains, to the left; Downtown and Brooklyn, straight ahead
-- Badge: Maya Okafor, Station Agent, Opening Day Guide
+- Badge: Bertram Oyelaran, Station Agent, Opening Day Guide
 - Slide: "Harbor Street: The New Station", the press briefing's first slide
 - Ticket: Opening day free ride, from Harbor Street only, 13 June 1971
 - Countdown post: "3 days"

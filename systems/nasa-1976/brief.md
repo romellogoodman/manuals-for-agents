@@ -18,7 +18,7 @@ The event that goes with NASA's 1976 Graphics Standards Manual. Pick this system
 
 - Countdown post: "3 days"
 - Sign: Press Site, to the left; Viewing Stand, straight ahead
-- Badge: Maya Okafor, Science Desk, The Florida Ledger; badge type PRESS
+- Badge: Ines Varga, Science Desk, The Florida Ledger; badge type PRESS
 - Slide: "Vesper 2: Mission Overview", the press briefing's first slide
 - Ticket: Launch viewing, Stand B, Row 14, Seat 6; gates open 4:30 am
 

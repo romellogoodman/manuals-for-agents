@@ -32,7 +32,7 @@ This folder is for designing inside someone else's design system. The person pic
 2. Put the words in a data file in `data/` (JSON) and mark where they go in the layout with `{{name}}`. One layout can then make many images.
 3. Run `node render.mjs layouts/<name>.html data/<name>.json`. The image is saved in `out/`.
 4. Open the image and look at it before saying it is done. **The renderer never warns when text runs off the edge, overlaps, or squeezes something out: a broken poster and a good one both print one line of success.** Check for those, for a headline that breaks in a bad place, and for anything the Design section forbids. A first render is often broken; fix it and render again before you report.
-5. Show the person the image right in the chat if your app can display images there, and always name the file. Then tell them to reload `canvas.html` to see every image side by side. To take an image off the canvas, delete its file from `out/`.
+5. Show the person the rendered PNG from `out/`, right in the chat if your app can display images there, and always name the file. Never open a layout file from `layouts/` in a preview pane or browser to show a result: before rendering it is only a template, and it looks broken (`{{names}}` in place of the words, the wrong font). When the person asks to see or open a piece, render it first, then open the image. Then tell them to reload `canvas.html` to see every image side by side. To take an image off the canvas, delete its file from `out/`.
 
 ## Taking a piece apart
 
